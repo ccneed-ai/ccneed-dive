@@ -1,0 +1,36 @@
+{
+  "name": "@ccneed/dive",
+  "version": "0.1.0",
+  "description": "Model-agnostic Flash-first browser and desktop operation runtime",
+  "type": "module",
+  "bin": {
+    "ccneed-dive": "./dist/src/cli.js"
+  },
+  "exports": {
+    ".": "./dist/src/index.js",
+    "./core": "./dist/src/core.js",
+    "./adapters": "./dist/src/adapters.js",
+    "./browser": "./dist/src/browser.js",
+    "./live": "./dist/src/live.js",
+    "./duplex": "./dist/src/duplex.js"
+  },
+  "files": ["dist", "schemas", "examples", "README.md", ".env.example", "LICENSE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "cli": "node dist/src/cli.js",
+    "dev": "tsx src/cli.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "optionalDependencies": {
+    "playwright": "^1.52.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.2"
+  },
+  "license": "Apache-2.0"
+}

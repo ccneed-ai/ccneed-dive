@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ccneed.local/schemas/action.schema.json",
+  "title": "ccneed-dive action",
+  "type": "object",
+  "required": ["type", "observation_id", "confidence", "risk", "idempotency_key"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["open_url", "click", "double_click", "type", "key_press", "scroll", "drag", "select", "wait", "ask_user", "done", "fail"]
+    },
+    "observation_id": {"type": "string", "minLength": 1},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "risk": {"type": "string", "enum": ["none", "low", "medium", "high", "critical"]},
+    "idempotency_key": {"type": "string", "minLength": 1},
+    "target": {
+      "type": "object",
+      "properties": {
+        "element_id": {"type": "string"},
+        "x": {"type": "number", "minimum": 0},
+        "y": {"type": "number", "minimum": 0},
+        "bbox": {
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "found": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "value": {},
+    "expected_change": {"type": "string"},
+    "reason_code": {"type": "string"}
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"type": {"const": "click"}}},
+      "then": {"required": ["target"]}
+    },
+    {
+      "if": {"properties": {"type": {"const": "type"}}},
+      "then": {"required": ["value"]}
+    },
+    {
+      "if": {"properties": {"type": {"const": "open_url"}}},
+      "then": {"required": ["value"]}
+    }
+  ]
+}

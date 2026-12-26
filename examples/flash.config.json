@@ -1,0 +1,28 @@
+{
+  "models": {
+    "deepseek_flash": {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "roles": ["planner", "flash_action", "verifier"],
+      "structured_output": true,
+      "parallel_tool_calls": true
+    },
+    "qwen_omni_flash": {
+      "provider": "qwen",
+      "model": "qwen3.8-omni-flash-realtime",
+      "roles": ["realtime_frontend"],
+      "realtime": true
+    },
+    "generic_flash": {
+      "provider": "openai_compatible",
+      "roles": ["planner", "flash_action", "verifier"],
+      "capability_probe": true
+    }
+  },
+  "routing": {
+    "fast_action": "flash_action",
+    "long_horizon": "planner",
+    "realtime": "realtime_frontend",
+    "verification": "verifier"
+  }
+}
