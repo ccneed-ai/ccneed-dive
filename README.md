@@ -94,6 +94,20 @@ const voice = new VoiceDuplexController(
 
 语音服务是独立适配层，动作模型仍然可以是 DeepSeek Flash、Qwen Flash、Gemini Flash 或任意 OpenAI-compatible Flash 模型。这样模型本身只需要负责网页动作，STT/TTS 可以按部署环境替换成云端 API 或自托管服务。
 
+### 本地中文语音模型
+
+仓库提供了 `models/local-voice.json` 和 `scripts/download-local-voice-models.sh`。默认组合是 SenseVoiceSmall ONNX 做中文优先的语音识别，以及 sherpa-onnx 的 `vits-melo-tts-zh_en` 做中英文语音合成。权重不放进 Git，脚本会把它们下载到 `models/cache/`，再通过本地 OpenAI-compatible HTTP 服务接入上面的语音适配器。
+
+```bash
+# 仅在指定模型主机执行
+./scripts/download-local-voice-models.sh
+
+# 本地 ASR 服务示例
+funasr-server --model sensevoice --device cpu --port 8000
+```
+
+SenseVoiceSmall 的发布 checkpoint 支持普通话、粤语、英语、日语和韩语。`vits-melo-tts-zh_en` 支持中文和英语，单说话人。真实延迟、识别准确率和音质需要在目标主机下载权重后用我们的中文测试集实测。
+
 For a clean checkout, `npm ci && npm test` is the complete CI gate. Real browser runs also need `npm install playwright` and `npx playwright install chromium`. Unit tests use a fake browser and local HTTP model fixtures, so they never need API keys.
 
 `dry-run` never sends browser input. The runtime still validates the task and prints the planned route when the model adapter is connected.

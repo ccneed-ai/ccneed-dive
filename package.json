@@ -15,7 +15,7 @@
     "./duplex": "./dist/src/duplex.js",
     "./voice": "./dist/src/voice.js"
   },
-  "files": ["dist", "schemas", "examples", "README.md", ".env.example", "LICENSE"],
+  "files": ["dist", "schemas", "examples", "models", "scripts", "docs", "README.md", ".env.example", "LICENSE"],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test dist/tests/*.test.js",

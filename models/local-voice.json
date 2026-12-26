@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "weightsPolicy": "download-at-runtime",
+  "languagePriority": ["zh", "en"],
+  "models": [
+    {
+      "id": "sensevoice-small-onnx",
+      "task": "asr",
+      "displayName": "SenseVoiceSmall ONNX",
+      "runtime": "funasr-onnx",
+      "languages": ["zh", "yue", "en", "ja", "ko"],
+      "approximateSizeMb": 241,
+      "source": {
+        "hub": "modelscope",
+        "modelId": "iic/SenseVoiceSmall-onnx",
+        "upstream": "https://github.com/QwenAudio/SenseVoice"
+      },
+      "license": "FunASR Model License v1.1",
+      "notes": "Use the local FunASR OpenAI-compatible server at /v1/audio/transcriptions. The released Small checkpoint is non-autoregressive and is designed for low-latency multilingual ASR."
+    },
+    {
+      "id": "vits-melo-tts-zh_en",
+      "task": "tts",
+      "displayName": "sherpa-onnx VITS MeloTTS Chinese-English",
+      "runtime": "sherpa-onnx",
+      "languages": ["zh", "en"],
+      "speakers": 1,
+      "sampleRate": 44100,
+      "approximateSizeMb": 163,
+      "source": {
+        "download": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-melo-tts-zh_en.tar.bz2",
+        "upstream": "https://github.com/myshell-ai/MeloTTS"
+      },
+      "license": "MeloTTS MIT plus the license shipped in the converted sherpa-onnx model archive",
+      "notes": "One speaker. English pronunciation is limited to entries in the bundled lexicon."
+    }
+  ]
+}
