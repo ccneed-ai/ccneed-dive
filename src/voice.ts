@@ -276,6 +276,21 @@ export interface HttpVoiceAdapterConfig {
   headers?: Record<string, string>;
 }
 
+export interface VoiceAdapterPair {
+  recognizer?: HttpSpeechRecognizer;
+  synthesizer?: HttpSpeechSynthesizer;
+}
+
+/** Build optional HTTP voice adapters from the documented environment names. */
+export function createVoiceAdaptersFromEnv(env: Record<string, string | undefined> = typeof process === "undefined" ? {} : process.env): VoiceAdapterPair {
+  const sttEndpoint = env.CCNEED_DIVE_STT_ENDPOINT;
+  const ttsEndpoint = env.CCNEED_DIVE_TTS_ENDPOINT;
+  return {
+    recognizer: sttEndpoint ? new HttpSpeechRecognizer({ baseUrl: sttEndpoint, apiKey: env.CCNEED_DIVE_STT_API_KEY, model: env.CCNEED_DIVE_STT_MODEL }) : undefined,
+    synthesizer: ttsEndpoint ? new HttpSpeechSynthesizer({ baseUrl: ttsEndpoint, apiKey: env.CCNEED_DIVE_TTS_API_KEY, model: env.CCNEED_DIVE_TTS_MODEL, voice: env.CCNEED_DIVE_TTS_VOICE, responseFormat: (env.CCNEED_DIVE_TTS_FORMAT as HttpVoiceAdapterConfig["responseFormat"]) ?? "mp3" }) : undefined,
+  };
+}
+
 /** OpenAI-compatible Whisper-style transcription over HTTP. */
 export class HttpSpeechRecognizer implements VoiceRecognizer {
   readonly id = "http-speech-to-text";

@@ -5,7 +5,7 @@ import type { ModelAdapter } from "../src/adapters.js";
 import { BrowserSession, type BrowserPageLike } from "../src/browser.js";
 import { LiveSessionTransport, type AudioPayload } from "../src/live.js";
 import { VoiceDuplexController, type VoiceRecognizer, type VoiceSynthesizer } from "../src/voice.js";
-import { HttpSpeechRecognizer, HttpSpeechSynthesizer } from "../src/voice.js";
+import { HttpSpeechRecognizer, HttpSpeechSynthesizer, createVoiceAdaptersFromEnv } from "../src/voice.js";
 
 class FakePage implements BrowserPageLike {
   url(): string { return "https://voice.example.test"; }
@@ -137,4 +137,16 @@ test("HTTP voice adapters use OpenAI-compatible transcription and speech routes"
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("voice adapters can be configured from the documented environment names", () => {
+  const pair = createVoiceAdaptersFromEnv({
+    CCNEED_DIVE_STT_ENDPOINT: "https://stt.example/v1",
+    CCNEED_DIVE_STT_API_KEY: "stt-key",
+    CCNEED_DIVE_TTS_ENDPOINT: "https://tts.example/v1",
+    CCNEED_DIVE_TTS_API_KEY: "tts-key",
+    CCNEED_DIVE_TTS_FORMAT: "wav",
+  });
+  assert.equal(pair.recognizer?.id, "http-speech-to-text");
+  assert.equal(pair.synthesizer?.id, "http-text-to-speech");
 });
