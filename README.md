@@ -23,7 +23,8 @@ ccneed 的模型无关网页与桌面操作层。目标是让框架内的 Flash 
 - `schemas/action.schema.json`：模型输出的统一动作协议
 - `src/runtime.ts`：Flash 决策、外部安全门和浏览器执行闭环
 - `src/adapters.ts`：DeepSeek、Qwen、Gemini 和 OpenAI-compatible HTTP 适配器
-- `src/live.ts` / `src/duplex.ts`：全双工事件流、可中断 action slice 和持续观察执行器
+- `src/live.ts` / `src/duplex.ts`：文字全双工事件流、可中断 action slice 和持续观察执行器
+- `src/voice.ts`：语音输入、语音输出和语音打断接入层
 
 ## 重要边界
 
@@ -55,6 +56,43 @@ npm run cli -- run "Open the docs and extract the installation command"
 # 全双工路径，持续观察并消费模型增量输出
 npm run cli -- live "Open the docs and follow the first link" --interval 100 --stop-signal
 ```
+
+### 语音全双工
+
+`VoiceDuplexController` 把麦克风、语音识别、Flash 动作模型和语音合成放到同一条可中断会话中。输入音频、临时转写、最终转写、模型增量、动作、输出音频和用户打断都能通过 `LiveSessionTransport` 同时传输。
+
+浏览器可以直接使用浏览器原生语音识别和音频播放。下面的例子把 DeepSeek Flash 作为动作模型，把任意 OpenAI 兼容的 `/audio/speech` 服务作为语音输出。
+
+```ts
+import {
+  BrowserAudioOutputSink,
+  BrowserSpeechRecognizer,
+  DeepSeekAdapter,
+  HttpSpeechSynthesizer,
+  VoiceDuplexController,
+} from "@ccneed/dive";
+
+const voice = new VoiceDuplexController(
+  browserSession,
+  new DeepSeekAdapter({ apiKey: process.env.DEEPSEEK_API_KEY, model: "deepseek-flash" }),
+  new BrowserSpeechRecognizer({ language: "zh-CN", interimResults: true }),
+  new HttpSpeechSynthesizer({
+    baseUrl: "https://api.openai.com/v1",
+    apiKey: process.env.OPENAI_API_KEY,
+    model: "tts-1",
+    voice: "alloy",
+    responseFormat: "mp3",
+  }),
+  { audioSink: new BrowserAudioOutputSink() },
+);
+
+// `start()` is automatic. A final user utterance interrupts the current
+// browser action and starts the next task. `voice.close()` ends the session.
+```
+
+如果浏览器不提供 `SpeechRecognition`，可以换成 `HttpSpeechRecognizer`，把 WebM/Opus 音频片段送到 Whisper 兼容的 `/audio/transcriptions` 端点。`BrowserMediaRecorderSource` 和 `connectInput()` 可用于把自定义麦克风采集器接入同一条会话。
+
+语音服务是独立适配层，动作模型仍然可以是 DeepSeek Flash、Qwen Flash、Gemini Flash 或任意 OpenAI-compatible Flash 模型。这样模型本身只需要负责网页动作，STT/TTS 可以按部署环境替换成云端 API 或自托管服务。
 
 For a clean checkout, `npm ci && npm test` is the complete CI gate. Real browser runs also need `npm install playwright` and `npx playwright install chromium`. Unit tests use a fake browser and local HTTP model fixtures, so they never need API keys.
 

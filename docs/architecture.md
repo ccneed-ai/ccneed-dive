@@ -225,3 +225,27 @@ Model action delta ────┘                         |
 - 结构化网页动作优先使用 DOM/AX。连续坐标控制才交给 motor 或视觉 grounder
 - 模型的 token streaming 不等于 Skydive motor。要获得连续控制，还需要增量观察、异步执行和可撤销的 action slice
 - DeepSeek Responses 的 semantic SSE 可以提供模型增量输出，但浏览器执行仍由 ccneed-dive 客户端完成
+
+## 语音全双工路径
+
+语音会话在同一个 `LiveSessionTransport` 上同时承载输入音频、临时/最终转写、模型增量、动作切片、用户打断和输出音频。`VoiceDuplexController` 只依赖两个小接口：`VoiceRecognizer` 和 `VoiceSynthesizer`。因此语音服务可以是浏览器原生能力、OpenAI-compatible Whisper/TTS、Qwen/Gemini realtime 网关或自托管服务。
+
+```text
+Microphone / Browser SpeechRecognition
+              |
+              v
+        VoiceRecognizer ---- final transcript ----┐
+              |                                   |
+              +-- interim transcript              v
+                                           DuplexController
+                                           (Flash action model)
+              ^                                   |
+              |                                   +-- action / safety / observation
+              |                                   |
+        VoiceSynthesizer <--- model text delta --+
+              |
+              v
+        BrowserAudioOutputSink / custom sink
+```
+
+最终转写会打断当前动作并启动新的网页任务。语音合成在模型文字增量达到句子或长度边界时并发开始，用户打断会同时取消当前 action 和未播放的 TTS 队列。`BrowserSpeechRecognizer` 与 `BrowserAudioOutputSink` 适合浏览器端，`HttpSpeechRecognizer` 与 `HttpSpeechSynthesizer` 适合 OpenAI-compatible 语音服务。动作模型和语音模型可以来自不同供应商。

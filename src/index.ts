@@ -31,3 +31,4 @@ export * from "./browser.js";
 export * from "./runtime.js";
 export * from "./live.js";
 export * from "./duplex.js";
+export * from "./voice.js";

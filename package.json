@@ -12,7 +12,8 @@
     "./adapters": "./dist/src/adapters.js",
     "./browser": "./dist/src/browser.js",
     "./live": "./dist/src/live.js",
-    "./duplex": "./dist/src/duplex.js"
+    "./duplex": "./dist/src/duplex.js",
+    "./voice": "./dist/src/voice.js"
   },
   "files": ["dist", "schemas", "examples", "README.md", ".env.example", "LICENSE"],
   "scripts": {

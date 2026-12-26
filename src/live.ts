@@ -12,6 +12,8 @@ import { createId } from "./core.js";
 export type LiveEventType =
   | "frame"
   | "audio"
+  | "voice_transcript"
+  | "voice_state"
   | "user_interrupt"
   | "model_delta"
   | "action_slice"
@@ -49,11 +51,26 @@ export interface FramePayload {
 
 export interface AudioPayload {
   chunk: string;
-  codec?: "pcm16" | "opus" | "aac" | "webm";
+  codec?: "pcm16" | "opus" | "aac" | "webm" | "mp3" | "wav";
+  direction?: "input" | "output";
+  mimeType?: string;
   sampleRate?: number;
   channels?: number;
   isFinal?: boolean;
   capturedAt?: number;
+}
+
+export interface VoiceTranscriptPayload {
+  text: string;
+  isFinal: boolean;
+  confidence?: number;
+  language?: string;
+  source?: string;
+}
+
+export interface VoiceStatePayload {
+  state: "idle" | "listening" | "thinking" | "speaking" | "interrupted" | "closed";
+  detail?: string;
 }
 
 export interface ModelDeltaPayload {
@@ -96,6 +113,8 @@ export interface UserInterruptPayload {
 export interface LiveEventMap {
   frame: FramePayload;
   audio: AudioPayload;
+  voice_transcript: VoiceTranscriptPayload;
+  voice_state: VoiceStatePayload;
   user_interrupt: UserInterruptPayload;
   model_delta: ModelDeltaPayload;
   action_slice: ActionSlicePayload;
