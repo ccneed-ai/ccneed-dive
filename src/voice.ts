@@ -438,11 +438,12 @@ export class BrowserAudioOutputSink implements VoiceAudioSink {
     if (this.objectUrl) URL.revokeObjectURL(this.objectUrl);
     this.objectUrl = URL.createObjectURL(blob);
     this.audio.src = this.objectUrl;
-    await this.audio.play();
-    await new Promise<void>((resolve) => {
+    const ended = new Promise<void>((resolve) => {
       const done = () => { this.audio.removeEventListener("ended", done); resolve(); };
       this.audio.addEventListener("ended", done, { once: true });
     });
+    await this.audio.play();
+    await ended;
   }
 
   close(): void {
