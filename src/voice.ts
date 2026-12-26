@@ -514,6 +514,7 @@ function codecMime(codec?: AudioPayload["codec"]): string | undefined {
   if (codec === "aac") return "audio/aac";
   if (codec === "mp3") return "audio/mpeg";
   if (codec === "wav") return "audio/wav";
+  if (codec === "flac") return "audio/flac";
   if (codec === "pcm16") return "audio/wav";
   return undefined;
 }
@@ -533,6 +534,7 @@ function audioCodec(format: NonNullable<HttpVoiceAdapterConfig["responseFormat"]
   if (format === "opus") return "opus";
   if (format === "aac") return "aac";
   if (format === "wav") return "wav";
+  if (format === "flac") return "flac";
   if (format === "pcm") return "pcm16";
   return "mp3";
 }

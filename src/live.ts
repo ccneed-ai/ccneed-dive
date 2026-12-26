@@ -51,7 +51,7 @@ export interface FramePayload {
 
 export interface AudioPayload {
   chunk: string;
-  codec?: "pcm16" | "opus" | "aac" | "webm" | "mp3" | "wav";
+  codec?: "pcm16" | "opus" | "aac" | "webm" | "mp3" | "wav" | "flac";
   direction?: "input" | "output";
   mimeType?: string;
   sampleRate?: number;
