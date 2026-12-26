@@ -5,6 +5,7 @@ import type { ModelAdapter } from "../src/adapters.js";
 import { BrowserSession, type BrowserPageLike } from "../src/browser.js";
 import { LiveSessionTransport, type AudioPayload } from "../src/live.js";
 import { VoiceDuplexController, type VoiceRecognizer, type VoiceSynthesizer } from "../src/voice.js";
+import { HttpSpeechRecognizer, HttpSpeechSynthesizer } from "../src/voice.js";
 
 class FakePage implements BrowserPageLike {
   url(): string { return "https://voice.example.test"; }
@@ -107,4 +108,33 @@ test("voice interruption cancels action and emits a voice interrupt", async () =
   await waitFor(() => events.includes("user_interrupt"));
   assert.ok(events.includes("voice_state"));
   await controller.close();
+});
+
+test("HTTP voice adapters use OpenAI-compatible transcription and speech routes", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    calls.push(`${init?.method ?? "GET"} ${url}`);
+    if (url.endsWith("/audio/transcriptions")) return new Response(JSON.stringify({ text: "open the page" }), { status: 200, headers: { "content-type": "application/json" } });
+    return new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { "content-type": "audio/mpeg" } });
+  }) as typeof fetch;
+  try {
+    const recognizer = new HttpSpeechRecognizer({ baseUrl: "https://speech.example/v1", apiKey: "test" });
+    async function* input(): AsyncGenerator<AudioPayload> {
+      yield { chunk: Buffer.from("audio").toString("base64"), codec: "webm", isFinal: true };
+    }
+    const transcripts: string[] = [];
+    for await (const transcript of recognizer.transcribe(input())) transcripts.push(transcript.text);
+    assert.deepEqual(transcripts, ["open the page"]);
+
+    const synthesizer = new HttpSpeechSynthesizer({ baseUrl: "https://speech.example/v1", apiKey: "test", responseFormat: "mp3" });
+    const output: AudioPayload[] = [];
+    for await (const audio of synthesizer.synthesize("hello")) output.push(audio);
+    assert.equal(output[0]?.codec, "mp3");
+    assert.equal(output[0]?.isFinal, true);
+    assert.deepEqual(calls, ["POST https://speech.example/v1/audio/transcriptions", "POST https://speech.example/v1/audio/speech"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

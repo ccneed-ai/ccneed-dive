@@ -545,6 +545,8 @@ function safeJson(value: string): Record<string, unknown> {
 
 function timeoutSignal(timeoutMs: number): AbortSignal {
   const controller = new AbortController();
-  setTimeout(() => controller.abort(new Error(`voice request timed out after ${timeoutMs}ms`)), timeoutMs);
+  const timer = setTimeout(() => controller.abort(new Error(`voice request timed out after ${timeoutMs}ms`)), timeoutMs);
+  // A pending optional voice request must not keep a CLI process alive.
+  (timer as unknown as { unref?: () => void }).unref?.();
   return controller.signal;
 }
